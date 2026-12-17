@@ -1193,7 +1193,7 @@ function placeTags(){
 // selection & card
 let sel={type:'none',i:-1};
 function cardShift(k){ if(innerWidth<=760) return new THREE.Vector3(Math.sin(OV.theta),0,Math.cos(OV.theta)).multiplyScalar(k*1.9); return new THREE.Vector3(-Math.cos(OV.theta),0,Math.sin(OV.theta)).multiplyScalar(k); }
-function selectRoom(i){ sel={type:'room',i}; follow=-1; const r=ROOMS[i]; flyTo(new THREE.Vector3(r.cx,0,r.cz).add(cardShift(3.2)), roomRadius(r), OV.theta, .82); openCard(); updateNavState(); renderTagsState(); renderRoster(); }
+function selectRoom(i){ sel={type:'room',i}; follow=-1; const r=ROOMS[i]; flyTo(new THREE.Vector3(r.cx,0,r.cz-(r.top?2.2:0)).add(cardShift(3.2)), roomRadius(r), OV.theta, .82); openCard(); updateNavState(); renderTagsState(); renderRoster(); }
 function selectExec(i){ sel={type:'exec',i}; const a=execs[i]; follow=i; flyTo(new THREE.Vector3(a.x,.8,a.z).add(cardShift(2.5)), 23, OV.theta, .8); openCard(); updateNavState(); renderTagsState(); renderRoster(); }
 function goOverview(){ sel={type:'none',i:-1}; follow=-1; closeCard(); flyTo(ovTarget(), ovRadius(), OV.theta, OV.phi); updateNavState(); renderTagsState(); renderRoster(); }
 function roomRadius(r){ const a=innerWidth/innerHeight; return Math.max(42, 14/(Math.tan(THREE.MathUtils.degToRad(14))*Math.min(a,1.6))); }
