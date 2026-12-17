@@ -267,18 +267,19 @@ const ST_COLOR = {working:'#39d98a',waiting:'#ffd23f',idle:'#a9d6ff',offline:'#b
 const ST_LABEL = {working:'工作中',waiting:'等你回覆',idle:'閒置',offline:'空位'};
 const DEFAULTS = {
   company:"Let's Claude Office", pixel:0,
-  rooms:['執行長室','營運部','財務部','技術部','採購部','行銷部','人資部'],
-  titles:['執行長','營運長','財務長','技術長','採購長','行銷長','人資長'],
+  rooms:['總經理室','營運部','財務部','技術部','採購部','行銷部','人資部'],
+  titles:['總經理','營運總監','財務經理','技術總監','採購經理','行銷經理','人資經理'],
   names:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],
 };
 const LS_KEY='lets-claude-office:settings:v1';
-const OLD_TITLES=['CEO','COO','CFO','CTO','CPO','CMO','CHRO'];   // v0.1 defaults: upgrade them to the Chinese titles
+const OLD_TITLES=[['CEO','執行長'],['COO','營運長'],['CFO','財務長'],['CTO','技術長'],['CPO','採購長'],['CMO','行銷長'],['CHRO','人資長']];   // earlier defaults: upgrade them to the current titles
+const OLD_ROOMS=['執行長室'];
 function loadSettings(){
   try{const s=JSON.parse(localStorage.getItem(LS_KEY)||'null'); if(!s) return structuredClone(DEFAULTS);
     const o=structuredClone(DEFAULTS);
     if(typeof s.company==='string') o.company=s.company.slice(0,32);
     if([0,1,2,3,4].includes(+s.pixel)) o.pixel=+s.pixel;
-    for(const k of ['rooms','titles','names']) if(Array.isArray(s[k])) s[k].slice(0,7).forEach((v,i)=>{if(typeof v==='string'&&v.trim()&&!(k==='titles'&&v===OLD_TITLES[i])) o[k][i]=v.slice(0,24)});
+    for(const k of ['rooms','titles','names']) if(Array.isArray(s[k])) s[k].slice(0,7).forEach((v,i)=>{if(typeof v==='string'&&v.trim()&&!(k==='titles'&&OLD_TITLES[i].includes(v))&&!(k==='rooms'&&OLD_ROOMS.includes(v))) o[k][i]=v.slice(0,24)});
     return o;}catch(e){return structuredClone(DEFAULTS)}
 }
 let S = loadSettings();
@@ -286,7 +287,7 @@ let S = loadSettings();
 const ROOM_INFO = [
   {kicker:'高層辦公室', lead:'整排落地窗把城市夜景收進來。推桿果嶺、魚缸、保險箱，桌邊的全息地球儀顯示各地業務脈動。', tags:['落地窗夜景','推桿果嶺','熱帶魚缸','保險箱','全息地球儀']},
   {kicker:'營運中心', lead:'整面看板牆追蹤每一張工單，三個時區的掛鐘提醒交期，圓桌是每天站會的地方。全息齒輪組代表流程不停轉。', tags:['看板牆','世界時鐘','站會圓桌','全息齒輪']},
-  {kicker:'財務中心', lead:'股價牆即時跳動，金庫與金幣堆是財務長的安全感，全息長條圖一路往上長。', tags:['即時股價牆','跑馬燈','金庫','全息長條圖']},
+  {kicker:'財務中心', lead:'股價牆即時跳動，金庫與金幣堆是財務經理的安全感，全息長條圖一路往上長。', tags:['即時股價牆','跑馬燈','金庫','全息長條圖']},
   {kicker:'技術戰情室', lead:'八格監控牆同步顯示 CI、程式碼、終端機、延遲與服務拓撲。三螢幕值班桌正對監控牆，旁邊是機房機櫃，桌上投影整個系統拓撲。', tags:['8 格監控牆','三螢幕值班桌','機房機櫃','ON-CALL 霓虹','全息拓撲']},
   {kicker:'採購物流', lead:'倉儲貨架、會動的輸送帶和棧板，訂單看板隨時刷新。全息供應鏈在辦公桌旁環繞。', tags:['倉儲貨架','輸送帶','棧板','全息供應鏈']},
   {kicker:'社群行銷', lead:'社群牆即時刷新按讚、留言與追蹤數，環形燈加腳架隨時開播。GO VIRAL 霓虹燈下，全息愛心一路往上冒。', tags:['社群動態牆','直播環形燈','GO VIRAL 霓虹','企劃看板','全息愛心']},
@@ -956,7 +957,7 @@ const plates=[];
 ROOMS.forEach((r,i)=>{ const [c,x]=cv(140,30); const t=tex(c); const m=new THREE.Mesh(new THREE.PlaneGeometry(2.8,.6),new THREE.MeshBasicMaterial({map:t,toneMapped:false}));
   m.position.set(r.door, 2.62, (r.top?-HALLZ:HALLZ)+0.1); world.add(m); B(2.9,.7,.08,'#3a2c5c',r.door,2.27,(r.top?-HALLZ:HALLZ)+0.03);
   plates.push({c,x,t,i}); });
-function drawPlates(){ plates.forEach(({c,x,t,i})=>{ x.fillStyle='#fffaf0'; x.fillRect(0,0,c.width,c.height); x.fillStyle=COLORS[i]; x.fillRect(0,0,46,c.height); txt(x,S.titles[i],12,'#fff',23,8,'center'); let s=S.rooms[i]; txt(x,s,13,'#2a2050',53,7); t.needsUpdate=true; }); }
+function drawPlates(){ plates.forEach(({c,x,t,i})=>{ x.fillStyle='#fffaf0'; x.fillRect(0,0,c.width,c.height); x.font=`12px ${FONT}`; const bw=Math.min(70,Math.max(46,Math.ceil(x.measureText(S.titles[i]).width)+10)); x.fillStyle=COLORS[i]; x.fillRect(0,0,bw,c.height); txt(x,S.titles[i],12,'#fff',bw/2,8,'center'); let s=S.rooms[i]; txt(x,s,13,'#2a2050',bw+7,7); t.needsUpdate=true; }); }
 
 /* moon / key light */
 const hemi=new THREE.HemisphereLight('#9a8cff','#3a2a5a',1.35); scene.add(hemi);
