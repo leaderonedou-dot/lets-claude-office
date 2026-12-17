@@ -50,6 +50,7 @@ Claude Code hooks ──► scripts/office-hook.sh ──► ~/.claude/lets-offi
 | `SessionEnd` | 離開座位 |
 
 - **座位**：第 N 個開的 session 坐第 N 位主管（會補最小的空位）。超過七個會列成「訪客」。
+- **指派**：在畫面左上角的設定裡，每位主管有一欄「負責資料夾」，填專案資料夾名稱，多個用逗號分開，例如技術總監填 `ml-pipeline, api-server`。在那些資料夾開的 session 會坐到這位主管的位子。沒指派到的 session 照開啟順序坐其他空位，會先避開有指派的位子。指派表只存在瀏覽器裡，不會寫進任何檔案。
 - **清理**：每次 hook 執行時，已結束的 Claude process 會自動移除。
 - **速度**：腳本是純 bash，有 `jq` 就用，沒有也能跑，每次約 40ms。
 

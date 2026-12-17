@@ -133,7 +133,7 @@ dialog#settings::backdrop{background:rgba(14,8,48,.55);backdrop-filter:blur(2px)
 #settings label{display:block;font-size:11px;color:var(--pink);letter-spacing:.1em;margin-bottom:4px}
 #settings input,#settings select{width:100%;padding:7px 9px 6px;border:2.5px solid var(--ink);border-radius:8px;background:#fff;font-size:13px}
 #settings input:focus{background:var(--pink-l);outline:none}
-#settings .grid{display:grid;grid-template-columns:24px 1fr 1fr;gap:6px 8px;align-items:center;margin-top:14px}
+#settings .grid{display:grid;grid-template-columns:24px .9fr .9fr 1.4fr;gap:6px 8px;align-items:center;margin-top:14px}
 #settings .grid .h{font-size:10px;color:#7d76b8;letter-spacing:.1em}
 #settings .sw{width:20px;height:20px;border-radius:6px;background:var(--c);border:2.5px solid var(--ink)}
 #settings .row2{display:grid;grid-template-columns:2fr 1fr;gap:10px}
@@ -234,8 +234,8 @@ dialog#settings::backdrop{background:rgba(14,8,48,.55);backdrop-filter:blur(2px)
         <div><label for="sCompany">公司名稱</label><input id="sCompany" maxlength="32" autocomplete="off"></div>
         <div><label for="sPixel">像素顆粒</label><select id="sPixel"><option value="0">自動</option><option value="1">細（1x）</option><option value="2">中（2x）</option><option value="3">粗（3x）</option><option value="4">超粗（4x）</option></select></div>
       </div>
-      <div class="grid" id="sGrid"><span></span><span class="h">房間名稱</span><span class="h">職稱</span></div>
-      <p class="note">設定只存在這個瀏覽器（localStorage），不會寫進任何檔案。主管順序固定：第 N 個開啟的 session 坐第 N 位主管。</p>
+      <div class="grid" id="sGrid"><span></span><span class="h">房間名稱</span><span class="h">職稱</span><span class="h">負責資料夾</span></div>
+      <p class="note">設定只存在這個瀏覽器（localStorage），不會寫進任何檔案。「負責資料夾」填專案資料夾名稱，多個用逗號分開（例如 ml-pipeline, api-server）：在那個資料夾開的 session 會坐到這位主管的位子。沒指派到的 session 依開啟順序坐其他空位。</p>
     </div>
     <div class="ft"><button class="btn" type="button" id="sReset">恢復預設</button><span class="sp"></span><button class="btn" value="cancel" formnovalidate>取消</button><button class="btn pri" value="save" id="sSave">儲存</button></div>
   </form>
@@ -269,6 +269,7 @@ const DEFAULTS = {
   company:"Let's Claude Office", pixel:0,
   rooms:['總經理室','營運部','財務部','技術部','採購部','行銷部','人資部'],
   titles:['總經理','營運總監','財務經理','技術總監','採購經理','行銷經理','人資經理'],
+  assign:['','','','','','',''],   // folder names each exec is in charge of, e.g. 'ml-pipeline, api-server'
 };
 const LS_KEY='lets-claude-office:settings:v1';
 const OLD_TITLES=[['CEO','執行長'],['COO','營運長'],['CFO','財務長'],['CTO','技術長'],['CPO','採購長'],['CMO','行銷長'],['CHRO','人資長']];   // earlier defaults: upgrade them to the current titles
@@ -279,6 +280,7 @@ function loadSettings(){
     if(typeof s.company==='string') o.company=s.company.slice(0,32);
     if([0,1,2,3,4].includes(+s.pixel)) o.pixel=+s.pixel;
     for(const k of ['rooms','titles']) if(Array.isArray(s[k])) s[k].slice(0,7).forEach((v,i)=>{if(typeof v==='string'&&v.trim()&&!(k==='titles'&&OLD_TITLES[i].includes(v))&&!(k==='rooms'&&OLD_ROOMS.includes(v))) o[k][i]=v.slice(0,24)});
+    if(Array.isArray(s.assign)) s.assign.slice(0,7).forEach((v,i)=>{ if(typeof v==='string') o.assign[i]=v.slice(0,120); });
     return o;}catch(e){return structuredClone(DEFAULTS)}
 }
 let S = loadSettings();
@@ -1134,15 +1136,24 @@ function updateExec(a,dt){
    ===================================================================== */
 const params=new URLSearchParams(location.search);
 let rosterMode='connecting', lastRoster=null, overflow=[];
+function assignOwners(){ const m=new Map(); S.assign.forEach((v,i)=>v.split(/[,，、\s]+/).map(x=>x.trim().toLowerCase()).filter(Boolean).forEach(x=>{ if(!m.has(x)) m.set(x,i); })); return m; }
 function applyRoster(r, live){
   const prev=execs.map(a=>a.state);
   execs.forEach(a=>{ a.session=null; a.state='offline'; });
   overflow=[];
   const sessions = (r && Array.isArray(r.sessions)) ? r.sessions.slice() : [];
   sessions.sort((a,b)=>(a.started||0)-(b.started||0));
-  const used=new Set();
-  sessions.forEach(s=>{ let seat=Number.isInteger(s.seat)?s.seat:-1; if(seat<0||seat>6||used.has(seat)){ seat=-1; for(let k=0;k<7;k++) if(!used.has(k)){ seat=k; break; } }
-    if(seat<0){ overflow.push(s); return; } used.add(seat); const a=execs[seat]; a.session=s; a.state=['working','waiting','idle'].includes(s.state)?s.state:'idle'; });
+  const used=new Set(), place=new Map();
+  // 1) sessions in an assigned folder go to that exec (oldest session wins a contested seat)
+  const owners=assignOwners();
+  sessions.forEach(s=>{ const k=owners.get(String(s.project||'').toLowerCase()); if(k!=null && !used.has(k)){ used.add(k); place.set(s,k); } });
+  // 2) everyone else keeps their hook seat if it is free and not reserved, else the lowest free unreserved seat, else any free seat
+  const reserved=k=>S.assign[k].trim()!=='';
+  sessions.forEach(s=>{ if(place.has(s)) return; let seat=Number.isInteger(s.seat)?s.seat:-1;
+    if(seat<0||seat>6||used.has(seat)||reserved(seat)){ seat=-1; for(let k=0;k<7;k++) if(!used.has(k)&&!reserved(k)){ seat=k; break; }
+      if(seat<0) for(let k=0;k<7;k++) if(!used.has(k)){ seat=k; break; } }
+    if(seat<0){ overflow.push(s); return; } used.add(seat); place.set(s,seat); });
+  place.forEach((seat,s)=>{ const a=execs[seat]; a.session=s; a.state=['working','waiting','idle'].includes(s.state)?s.state:'idle'; });
   lastRoster=r;
   execs.forEach((a,i)=>{ if(prev[i]!==a.state && a.state==='waiting') announce(`${S.titles[i]} 正在等你回覆（${a.session?.project||''}）`); });
   renderRoster(); renderTagsState(); refreshCard();
@@ -1263,14 +1274,15 @@ function buildSettings(){
   $('sCompany').value=S.company; $('sPixel').value=String(S.pixel);
   const grid=$('sGrid'); grid.querySelectorAll('.r').forEach(e=>e.remove());
   for(let i=0;i<7;i++){ const sw=document.createElement('span'); sw.className='sw r'; sw.style.setProperty('--c',COLORS[i]);
-    const mk=(k,lab)=>{ const inp=document.createElement('input'); inp.className='r'; inp.id=`s_${k}_${i}`; inp.value=S[k][i]; inp.maxLength=24; inp.setAttribute('aria-label',`第 ${i+1} 位 ${lab}`); inp.autocomplete='off'; return inp; };
-    grid.append(sw, mk('rooms','房間名稱'), mk('titles','職稱')); }
+    const mk=(k,lab)=>{ const inp=document.createElement('input'); inp.className='r'; inp.id=`s_${k}_${i}`; inp.value=S[k][i]; inp.maxLength=k==='assign'?120:24; if(k==='assign'&&i===0) inp.placeholder='例如 ml-pipeline'; inp.setAttribute('aria-label',`第 ${i+1} 位 ${lab}`); inp.autocomplete='off'; return inp; };
+    grid.append(sw, mk('rooms','房間名稱'), mk('titles','職稱'), mk('assign','負責資料夾')); }
 }
 $('btnSettings').onclick=()=>{ buildSettings(); $('settings').showModal(); };
 $('sReset').onclick=()=>{ S=structuredClone(DEFAULTS); buildSettings(); };
 $('setForm').addEventListener('submit',e=>{ const v=e.submitter?.value; if(v!=='save'){ S=loadSettings(); return; }
   const n=loadSettings(); n.company=$('sCompany').value.trim()||DEFAULTS.company; n.pixel=+$('sPixel').value;
   for(let i=0;i<7;i++) for(const k of ['rooms','titles']){ const val=$(`s_${k}_${i}`).value.trim(); n[k][i]=val||DEFAULTS[k][i]; }
+  for(let i=0;i<7;i++) n.assign[i]=$(`s_assign_${i}`).value.trim().slice(0,120);
   S=n; try{ localStorage.setItem(LS_KEY,JSON.stringify(S)); }catch(err){} applySettings(); announce('設定已儲存'); });
 $('settings').addEventListener('close',()=>{ if($('settings').returnValue!=='save') S=loadSettings(); });
 function applySettings(){ $('brandName').textContent=S.company; drawSign(); drawPlates(); renderNav(); renderRoster(); renderTagsState(); refreshCard(); resize(); applyRoster(lastRoster||{sessions:[]},rosterMode==='live'); if(rosterMode==='demo') applyRoster(demo,false); }
