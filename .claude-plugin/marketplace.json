@@ -1,0 +1,12 @@
+{
+  "name": "lets-claude-office",
+  "owner": { "name": "Let's Claude Office contributors" },
+  "plugins": [
+    {
+      "name": "lets-claude-office",
+      "source": "./",
+      "description": "A pixel-art 3D office that shows your running Claude Code sessions as seven executives.",
+      "version": "0.1.0"
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+# Let's Claude Office 🏢🐈
+
+一間開在夜晚城市高樓裡的像素風 3D 辦公室。你每開一個 Claude Code session，就有一位 Q 版主管上班：
+工作中會快步走回自己的辦公室，等你回覆時會停下來、名牌閃黃字，閒置時就在辦公室裡到處逛。
+
+- 七位主管 **Monday – Sunday**，衣服是彩虹七色，各自管一間部門：CEO、COO、CFO、CTO、CPO、CMO、CHRO
+- 七隻戴著彩虹發光項圈的貓：英國短毛貓（噴水池邊）、兩隻布偶貓（一隻在大廳沙發上睡覺）、黃色虎斑、黑色虎斑、曼赤肯、黑貓
+- 技術部有八格監控牆、三螢幕值班桌、機房機櫃和桌上的系統拓撲投影；行銷部有社群動態牆、直播環形燈和一直往上冒的按讚反應
+- 用 Three.js 做在單一 HTML 檔裡，沒有建置步驟
+
+## 安裝
+
+```text
+/plugin marketplace add <你的 GitHub 帳號>/lets-claude-office
+/plugin install lets-claude-office@lets-claude-office
+```
+
+重新啟動 Claude Code，然後輸入：
+
+```text
+/office
+```
+
+瀏覽器會打開 `~/.claude/lets-office/index.html`。
+
+## 運作方式
+
+```
+Claude Code hooks ──► scripts/office-hook.sh ──► ~/.claude/lets-office/roster.js ◄── index.html 每 2 秒讀一次
+```
+
+| Hook 事件 | 狀態 |
+|---|---|
+| `SessionStart` | 閒置（分配座位） |
+| `UserPromptSubmit` | 工作中 |
+| `PreToolUse` | 工作中；如果工具是 `AskUserQuestion` 則改成 **等你回覆** |
+| `PostToolUse` | 工作中（任何工具跑完都回到工作中） |
+| `Notification` | 只有真的要你處理（`permission_prompt`、`elicitation_dialog`）才算 **等你回覆**；閒置提醒不算 |
+| `Stop` | 閒置 |
+| `SessionEnd` | 離開座位 |
+
+- **座位**：第 N 個開的 session 坐第 N 位主管（會補最小的空位）。超過七個會列成「訪客」。
+- **清理**：每次 hook 執行時，已結束的 Claude process 會自動移除。
+- **速度**：腳本是純 bash，有 `jq` 就用，沒有也能跑，每次約 40ms。
+
+### 隱私
+
+`roster.js` 只存這幾個欄位：**session id、專案資料夾名稱（cwd 的最後一段）、狀態、process id、時間**。
+hook 收到的內容（可能包含你的 prompt 或工具輸入）只在記憶體裡讀出上面那些欄位，**絕對不會寫進任何檔案**。
+腳本不會在 stdout 印任何東西，所以也不會被加進 Claude 的對話裡。
+
+## 操作
+
+| 按鍵 | 動作 |
+|---|---|
+| `1`–`7` | 飛到對應房間 |
+| `0` / `Home` | 回全景 |
+| `←` `→` | 切換房間 |
+| `Esc` | 關閉資訊卡 |
+| 滑鼠拖曳 / 滾輪 | 旋轉 / 縮放 |
+
+- 點房間或人物，鏡頭會飛過去，旁邊跳出資訊卡。
+- 左上角齒輪是設定：可以改公司名稱、房間名稱、主管名字和職稱，還有像素顆粒大小。設定只存在瀏覽器的 localStorage。
+- 支援手機寬度；系統開啟「減少動態效果」時會跳過開場動畫、鏡頭不飛行、霓虹燈不閃。
+
+網址參數：`?demo`（示範模式）、`?nointro`（跳過開場）、`?view=room:3` / `?view=exec:0` / `?view=settings`（直接進入某個畫面）。
+直接打開 `office/index.html`、旁邊又沒有 `roster.js` 時，會自動進入示範模式。
+
+## 檔案結構
+
+```
+.claude-plugin/plugin.json       plugin 資訊
+.claude-plugin/marketplace.json  讓 repo 本身就是一個 marketplace
+hooks/hooks.json                 七個 command hooks
+scripts/office-hook.sh           寫 roster.js 的 bash 腳本
+scripts/open-office.sh           /office 用來安裝並打開頁面
+commands/office.md               /office 指令
+office/index.html                辦公室頁面（Three.js，單一檔案）
+```
+
+頁面會從 jsDelivr 載入 Three.js 0.170 和 [俐方體 11 號（Cubic 11）](https://github.com/ACh-K/Cubic-11) 像素字體，第一次打開需要網路。
+
+## 授權
+
+MIT

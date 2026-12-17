@@ -1,0 +1,8 @@
+{
+  "name": "lets-claude-office",
+  "version": "0.1.0",
+  "description": "Let's Claude Office — a cozy pixel-art 3D office where every running Claude Code session becomes an executive (Monday–Sunday) walking around a night-time high-rise with seven cats.",
+  "author": { "name": "Let's Claude Office contributors" },
+  "license": "MIT",
+  "keywords": ["office", "status", "visualizer", "threejs", "pixel-art", "hooks"]
+}
