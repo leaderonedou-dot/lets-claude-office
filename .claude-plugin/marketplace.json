@@ -1,6 +1,8 @@
 {
   "name": "lets-claude-office",
-  "owner": { "name": "Let's Claude Office contributors" },
+  "owner": {
+    "name": "leaderonedou-dot"
+  },
   "plugins": [
     {
       "name": "lets-claude-office",

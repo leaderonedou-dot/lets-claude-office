@@ -2,7 +2,18 @@
   "name": "lets-claude-office",
   "version": "0.1.0",
   "description": "Let's Claude Office — a cozy pixel-art 3D office where every running Claude Code session becomes an executive (Monday–Sunday) walking around a night-time high-rise with seven cats.",
-  "author": { "name": "Let's Claude Office contributors" },
+  "author": {
+    "name": "leaderonedou-dot"
+  },
   "license": "MIT",
-  "keywords": ["office", "status", "visualizer", "threejs", "pixel-art", "hooks"]
+  "keywords": [
+    "office",
+    "status",
+    "visualizer",
+    "threejs",
+    "pixel-art",
+    "hooks"
+  ],
+  "homepage": "https://github.com/leaderonedou-dot/lets-claude-office",
+  "repository": "https://github.com/leaderonedou-dot/lets-claude-office"
 }

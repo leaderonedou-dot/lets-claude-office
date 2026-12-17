@@ -15,7 +15,7 @@
 ## 安裝
 
 ```text
-/plugin marketplace add <你的 GitHub 帳號>/lets-claude-office
+/plugin marketplace add leaderonedou-dot/lets-claude-office
 /plugin install lets-claude-office@lets-claude-office
 ```
 
