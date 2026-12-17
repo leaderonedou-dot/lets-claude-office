@@ -8,7 +8,7 @@
       "name": "lets-claude-office",
       "source": "./",
       "description": "A pixel-art 3D office that shows your running Claude Code sessions as seven executives.",
-      "version": "0.1.0"
+      "version": "0.1.1"
     }
   ]
 }
