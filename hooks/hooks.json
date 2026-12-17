@@ -79,6 +79,17 @@
           }
         ]
       }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/office-hook.sh\" PermissionRequest",
+            "timeout": 5
+          }
+        ]
+      }
     ]
   }
 }

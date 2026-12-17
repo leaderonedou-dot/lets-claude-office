@@ -14,11 +14,12 @@
   --pink:#ff4fae;--pink-l:#ffd3ef;--sky:#a9d6ff;--y:#ffd23f;--mint:#5fe3b3;
   --c0:#ff4f5e;--c1:#ff9640;--c2:#ffd23f;--c3:#46d37f;--c4:#3fa2ff;--c5:#5b5ef0;--c6:#b25cf5;
   --st-working:#39d98a;--st-waiting:#ffd23f;--st-idle:#a9d6ff;--st-offline:#bdb7dc;
-  --font:'Cubic11',ui-monospace,'PingFang TC','Noto Sans TC',monospace;
+  --font:-apple-system,BlinkMacSystemFont,'PingFang TC','Noto Sans TC','Microsoft JhengHei',system-ui,sans-serif;
+  --font-px:'Cubic11','PingFang TC','Noto Sans TC',monospace;   /* 11px-grid pixel font: only crisp at 11/22/33px */
   --safe-b:env(safe-area-inset-bottom,0px);
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#120d30;color:var(--ink-d);font-family:var(--font);-webkit-font-smoothing:none;font-smooth:never}
+html,body{margin:0;height:100%;overflow:hidden;background:#120d30;color:var(--ink-d);font-family:var(--font);-webkit-font-smoothing:antialiased}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--pink);outline-offset:3px}
@@ -42,10 +43,10 @@ button{cursor:pointer}
 body.intro .hud{opacity:0;transform:translateY(-8px);pointer-events:none}
 #brand{top:16px;left:16px;display:flex;align-items:center;gap:12px;padding:8px 10px 8px 12px}
 #brand .logo{width:38px;height:38px;flex:none}
-#brand .name{font-size:17px;line-height:1.1;color:var(--ink);white-space:nowrap;max-width:44vw;overflow:hidden;text-overflow:ellipsis}
-#brand .sub{font-size:10.5px;letter-spacing:.16em;color:var(--pink);margin-top:3px}
+#brand .name{font-family:var(--font-px);font-size:22px;line-height:1.1;color:var(--ink);white-space:nowrap;max-width:44vw;overflow:hidden;text-overflow:ellipsis}
+#brand .sub{font-size:11px;letter-spacing:.16em;color:var(--pink);margin-top:3px}
 #clock{top:16px;right:16px;padding:8px 14px;text-align:right;min-width:150px}
-#clock .hm{font-size:30px;line-height:1;color:var(--ink);letter-spacing:.04em}
+#clock .hm{font-family:var(--font-px);font-size:33px;line-height:1;color:var(--ink);letter-spacing:.04em}
 #clock .hm i{font-style:normal;animation:colon 1s steps(1) infinite}
 #clock .dt{font-size:11px;letter-spacing:.14em;color:var(--pink);margin-top:4px}
 @keyframes colon{50%{opacity:.15}}
@@ -55,10 +56,10 @@ body.intro .hud{opacity:0;transform:translateY(-8px);pointer-events:none}
 .rrow{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:9px;width:100%;padding:6px 8px;border:2px solid transparent;border-radius:9px;background:none;text-align:left}
 .rrow:hover,.rrow[aria-pressed=true]{background:var(--paper-2);border-color:var(--ink-l)}
 .av{width:34px;height:34px;border-radius:9px;border:2.5px solid var(--ink);background:var(--c);display:grid;place-items:center;color:#fff;font-size:15px;text-shadow:0 2px 0 rgba(0,0,0,.25);box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
-.rrow .ttl{font-size:10px;letter-spacing:.12em;color:var(--pink)}
+.rrow .ttl{font-size:11px;letter-spacing:.12em;color:var(--pink)}
 .rrow .nm{font-size:14px;color:var(--ink-d);line-height:1.15}
-.rrow .pj{font-size:10px;color:#7d76b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
-.chip{font-size:10px;padding:3px 7px 2px;border-radius:99px;border:2px solid var(--ink);background:var(--sc);color:var(--ink-d);white-space:nowrap}
+.rrow .pj{font-size:11px;color:#7d76b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+.chip{font-size:11px;padding:3px 7px 2px;border-radius:99px;border:2px solid var(--ink);background:var(--sc);color:var(--ink-d);white-space:nowrap}
 .chip[data-s=waiting]{animation:chipBlink .9s steps(2) infinite}
 @keyframes chipBlink{50%{background:#fff}}
 #conn{border-top:3px solid var(--ink);padding:8px 12px;font-size:11px;color:var(--ink);display:flex;gap:8px;align-items:center}
@@ -76,7 +77,7 @@ body.intro #navWrap{transform:translate(-50%,10px)}
 .nb:hover{background:var(--paper-2)}
 .nb[aria-current=true]{background:var(--ink);color:#fff;border-color:var(--ink-d);box-shadow:inset 0 -3px 0 var(--ink-d)}
 .nb .sw{width:11px;height:11px;border-radius:3px;background:var(--c);box-shadow:0 0 0 2px var(--ink-d)}
-.nb kbd{font:inherit;font-size:9px;opacity:.55;margin-left:1px}
+.nb kbd{font:inherit;font-size:11px;opacity:.55;margin-left:1px}
 .nb .live{position:absolute;top:3px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--sc);box-shadow:0 0 0 1.5px var(--ink-d)}
 #hint{left:16px;display:none;bottom:calc(20px + var(--safe-b));font-size:11px;color:#cfc8ff;letter-spacing:.06em;text-shadow:0 2px 0 #120d30;line-height:1.7}
 #hint kbd{font:inherit;padding:1px 5px;border:1.5px solid #8c84ff;border-radius:4px;color:#fff;margin:0 1px}
@@ -88,10 +89,10 @@ body.intro #navWrap{transform:translate(-50%,10px)}
 @keyframes pop{from{transform:scale(.85) translateY(-6px);opacity:0}}
 #card .hero{height:86px;margin:10px 10px 0;border-radius:9px;border:2.5px solid var(--ink);background:var(--c);position:relative;overflow:hidden;box-shadow:inset 0 -6px 0 rgba(0,0,0,.15)}
 #card .hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 6px,transparent 6px 12px)}
-#card .hero b{position:absolute;left:14px;bottom:10px;font-weight:normal;font-size:30px;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.25);letter-spacing:.04em}
+#card .hero b{position:absolute;left:14px;bottom:10px;font-weight:normal;font-family:var(--font-px);font-size:33px;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.25);letter-spacing:.04em}
 #card .hero em{position:absolute;right:12px;top:10px;font-style:normal;font-size:11px;color:#fff;background:rgba(20,10,60,.35);padding:3px 8px;border-radius:99px}
 #card .bd{padding:12px 14px 14px}
-#card h2{margin:0;font-weight:normal;font-size:20px;color:var(--ink-d)}
+#card h2{margin:0;font-weight:600;font-size:20px;color:var(--ink-d)}
 #card .lead{margin:8px 0 10px;font-size:13px;line-height:1.75;color:#4b4489}
 #card dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:10px 0 0;font-size:12px}
 #card dt{color:var(--pink)}
@@ -110,7 +111,7 @@ body.intro #navWrap{transform:translate(-50%,10px)}
 body.flying #tags{opacity:0}
 .tag{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;display:flex;flex-direction:column;align-items:center;transform:translate3d(-999px,-999px,0);will-change:transform;border:0;background:none;padding:0}
 .tag .box{background:var(--paper);border:2.5px solid var(--ink-d);border-radius:7px;text-align:center;box-shadow:0 3px 0 rgba(20,12,70,.55);overflow:hidden;min-width:62px}
-.tag .ti{display:none;font-size:9.5px;letter-spacing:.14em;color:#fff;background:var(--c);padding:3px 7px 2px;text-shadow:0 1px 0 rgba(0,0,0,.3)}
+.tag .ti{display:none;font-size:11px;letter-spacing:.14em;color:#fff;background:var(--c);padding:3px 7px 2px;text-shadow:0 1px 0 rgba(0,0,0,.3)}
 .tag .nm{display:flex;align-items:center;justify-content:center;gap:5px;font-size:12px;color:var(--ink-d);padding:3px 8px 3px}
 .tag .nm::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--sc);box-shadow:0 0 0 1.5px var(--ink-d)}
 .tag .stem{width:3px;height:7px;background:var(--ink-d)}
@@ -134,7 +135,7 @@ dialog#settings::backdrop{background:rgba(14,8,48,.55);backdrop-filter:blur(2px)
 #settings input,#settings select{width:100%;padding:7px 9px 6px;border:2.5px solid var(--ink);border-radius:8px;background:#fff;font-size:13px}
 #settings input:focus{background:var(--pink-l);outline:none}
 #settings .grid{display:grid;grid-template-columns:24px .9fr .9fr 1.4fr;gap:6px 8px;align-items:center;margin-top:14px}
-#settings .grid .h{font-size:10px;color:#7d76b8;letter-spacing:.1em}
+#settings .grid .h{font-size:11px;color:#7d76b8;letter-spacing:.1em}
 #settings .sw{width:20px;height:20px;border-radius:6px;background:var(--c);border:2.5px solid var(--ink)}
 #settings .row2{display:grid;grid-template-columns:2fr 1fr;gap:10px}
 #settings .ft{display:flex;gap:8px;justify-content:flex-end;padding:10px 14px;border-top:3px solid var(--ink);background:var(--paper-2);border-radius:0 0 9px 9px}
@@ -149,7 +150,7 @@ dialog#settings::backdrop{background:rgba(14,8,48,.55);backdrop-filter:blur(2px)
 #intro .seg{fill:none;stroke-width:7;stroke-linecap:round;filter:drop-shadow(0 0 6px currentColor)}
 #intro .fillp{fill:url(#hg);opacity:0;transition:opacity .8s}
 #intro.lit .fillp{opacity:.22}
-#intro h1{margin:0;font-weight:normal;font-size:clamp(26px,5vw,52px);letter-spacing:.12em;color:#ffe9fb;opacity:.06;text-shadow:none;text-align:center}
+#intro h1{margin:0;font-weight:normal;font-family:var(--font-px);font-size:clamp(26px,5vw,52px);letter-spacing:.12em;color:#ffe9fb;opacity:.06;text-shadow:none;text-align:center}
 #intro h1.on{opacity:1;text-shadow:0 0 4px #fff,0 0 14px var(--pink),0 0 34px var(--pink),0 0 64px #b25cf5}
 #intro h1.flick{animation:flick 1.15s linear forwards}
 @keyframes flick{
@@ -172,7 +173,7 @@ dialog#settings::backdrop{background:rgba(14,8,48,.55);backdrop-filter:blur(2px)
   #brand .name{font-size:14px;max-width:40vw}
   #brand .sub{display:none}
   #clock{top:10px;right:10px;min-width:0;padding:6px 10px}
-  #clock .hm{font-size:20px}
+  #clock .hm{font-size:22px}
   #clock .dt{display:none}
   #brand .name{max-width:calc(100vw - 230px)}
   #roster{top:auto;right:10px;left:10px;bottom:calc(84px + var(--safe-b));width:auto;max-height:46vh;transform-origin:bottom}
@@ -192,11 +193,13 @@ dialog#settings::backdrop{background:rgba(14,8,48,.55);backdrop-filter:blur(2px)
 .al .who{background:none;border:0;padding:0;text-align:left;min-width:0;cursor:pointer}
 .al .who b{display:block;font-weight:normal;font-size:14px;color:var(--ink-d)}
 .al .who b i{font-style:normal;color:#b07800;background:var(--y);border:2px solid var(--ink-d);border-radius:6px;padding:0 5px;margin-left:6px;font-size:11px;animation:yb .7s steps(2) infinite}
-.al .who small{display:block;font-size:10px;color:#7d76b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.al .who .nd{display:block;font-size:12px;color:#3a2c00;margin:2px 0 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.al .who small{display:block;font-size:11px;color:#7d76b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .al .go{display:inline-flex;align-items:center;gap:4px;padding:8px 12px 7px;border:2.5px solid var(--ink-d);border-radius:9px;background:var(--ink-d);color:var(--y);box-shadow:0 3px 0 #000;font-size:12px;text-decoration:none;white-space:nowrap}
 .al .go:hover,.al .go:focus-visible{background:#2a1f6e;outline:none}
 .al .go.off{background:#fff;color:#7d76b8;box-shadow:0 3px 0 var(--ink-d)}
 @keyframes alIn{from{transform:translateY(-16px) scale(.92);opacity:0}}
+#card .acts .btn.off{color:#7d76b8;background:var(--paper-2);box-shadow:none;cursor:default}
 #card .acts a.btn{text-decoration:none;display:inline-flex;align-items:center}
 @media (max-width:1100px){ #alerts{width:min(440px,calc(100vw - 40px));top:auto;bottom:calc(88px + var(--safe-b))} body.card-open #alerts{display:none} }
 @media (prefers-reduced-motion:reduce){
@@ -320,7 +323,7 @@ catch(e){ document.getElementById('nogl').style.display='grid'; document.getElem
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.BasicShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-function pixelSize(){ if(S.pixel) return S.pixel; const w=innerWidth; return w>=1700?3:w>=760?2:2; }
+function pixelSize(){ if(S.pixel) return S.pixel; return innerWidth>=2200?2:1; }   // auto: light pixel look that keeps text readable
 function resize(){
   renderer.setPixelRatio(1/pixelSize());
   renderer.setSize(innerWidth, innerHeight, true);
@@ -970,7 +973,7 @@ const bulbs=[];
 }
 // room name plates over each door
 const plates=[];
-ROOMS.forEach((r,i)=>{ const [c,x]=cv(140,30); const t=tex(c); const m=new THREE.Mesh(new THREE.PlaneGeometry(2.8,.6),new THREE.MeshBasicMaterial({map:t,toneMapped:false}));
+ROOMS.forEach((r,i)=>{ const [c,x]=cv(280,60); x.scale(2,2); /* 2x canvas so plate text stays sharp */ const t=tex(c); const m=new THREE.Mesh(new THREE.PlaneGeometry(2.8,.6),new THREE.MeshBasicMaterial({map:t,toneMapped:false}));
   m.position.set(r.door, 2.62, (r.top?-HALLZ:HALLZ)+0.1); world.add(m); B(2.9,.7,.08,'#3a2c5c',r.door,2.27,(r.top?-HALLZ:HALLZ)+0.03);
   plates.push({c,x,t,i}); });
 function drawPlates(){ plates.forEach(({c,x,t,i})=>{ x.fillStyle='#fffaf0'; x.fillRect(0,0,c.width,c.height); x.font=`12px ${FONT}`; const bw=Math.min(70,Math.max(46,Math.ceil(x.measureText(S.titles[i]).width)+10)); x.fillStyle=COLORS[i]; x.fillRect(0,0,bw,c.height); txt(x,S.titles[i],12,'#fff',bw/2,8,'center'); let s=S.rooms[i]; txt(x,s,13,'#2a2050',bw+7,7); t.needsUpdate=true; }); }
@@ -1177,6 +1180,21 @@ function applyRoster(r, live){
 }
 // ---- jump back into the session: the Claude desktop app's claude:// links ----
 const HOST_RE=/^local_[A-Za-z0-9-]{1,64}$/;
+// what the session needs from you — the hook only stores a kind and a tool NAME, never the content
+const TOOL_ZH={Bash:'執行終端機指令',PowerShell:'執行終端機指令',Edit:'修改檔案',MultiEdit:'修改檔案',Write:'寫入檔案',NotebookEdit:'修改筆記本',Read:'讀取檔案',Glob:'搜尋檔案',Grep:'搜尋檔案內容',WebFetch:'讀取網頁',WebSearch:'上網搜尋',Task:'啟動子代理',Agent:'啟動子代理',Skill:'使用技能',ExitPlanMode:'核准計畫',AskUserQuestion:'回答問題'};
+function toolZh(t){ if(!t) return '';
+  if(TOOL_ZH[t]) return `${TOOL_ZH[t]}（${t}）`;
+  const m=/^mcp__(.+?)__(.+)$/.exec(t); if(m){ const srv=/^[0-9a-f-]{20,}$/i.test(m[1])?'':m[1].replace(/^plugin_[^_]+_/,''); return `使用 ${m[2]}${srv?`（${srv}）`:''}`; }
+  return `使用 ${t}`; }
+function needText(s){ const n=String(s&&s.need||'');
+  if(n==='question') return '有問題要你回答';
+  if(n==='plan') return '計畫等你核准';
+  if(n==='input') return '要你填寫資料';
+  if(n.startsWith('perm:')){ const t=n.slice(5); return t?`要你允許：${toolZh(t)}`:'要你允許一個動作'; }
+  return '要你按允許或回答問題'; }
+function needShort(s){ const n=String(s&&s.need||'');
+  if(n==='question') return '？要你回答'; if(n==='plan') return '！計畫待核准'; if(n==='input') return '！要你填資料';
+  if(n.startsWith('perm:')) return '！要你允許'; return '！等你回覆'; }
 function sessionLink(s){ if(!s||!HOST_RE.test(s.host||'')) return null;
   return s.state==='waiting' ? `claude://code/needs-input?session=${s.host}` : `claude://code/continue?session=${s.host}`; }
 function goLink(s, label){ const url=sessionLink(s);
@@ -1184,14 +1202,15 @@ function goLink(s, label){ const url=sessionLink(s);
   const b=document.createElement('span'); b.className='go off';
   b.textContent= s&&s.demo ? '示範模式' : '在終端機回覆'; b.title= s&&s.demo ? '示範資料沒有真的 session' : '這個 session 不是在桌面 app 開的，請切回它的終端機'; return b; }
 function renderAlerts(){ const box=$('alerts'); if(!box) return;
-  const sig=JSON.stringify(execs.map((a,i)=>a.state==='waiting'&&a.session?[i,S.titles[i],S.rooms[i],a.session.project,a.session.host||'',!!a.session.demo]:0));
+  const sig=JSON.stringify(execs.map((a,i)=>a.state==='waiting'&&a.session?[i,S.titles[i],S.rooms[i],a.session.project,a.session.host||'',a.session.need||'',!!a.session.demo]:0));
   if(sig===box.dataset.sig) return; box.dataset.sig=sig; box.innerHTML='';
   execs.forEach((a,i)=>{ if(a.state!=='waiting'||!a.session) return; const s=a.session;
     const el=document.createElement('div'); el.className='al px'; el.style.setProperty('--c',COLORS[i]);
     const av=document.createElement('span'); av.className='av'; av.textContent=S.rooms[i].slice(0,1);
     const who=document.createElement('button'); who.type='button'; who.className='who'; who.title=`看${S.titles[i]}`;
     const b=document.createElement('b'); b.textContent=S.titles[i]; const tag=document.createElement('i'); tag.textContent='等你回覆'; b.append(tag);
-    const sm=document.createElement('small'); sm.textContent='📁 '+s.project; who.append(b,sm); who.onclick=()=>selectExec(i);
+    const nd=document.createElement('span'); nd.className='nd'; nd.textContent=needText(s);
+    const sm=document.createElement('small'); sm.textContent='📁 '+s.project; who.append(b,nd,sm); who.onclick=()=>selectExec(i);
     el.append(av,who,goLink(s,'去回覆 →')); box.append(el); }); }
 function announce(s){ const l=document.getElementById('live'); l.textContent=''; setTimeout(()=>l.textContent=s,50); }
 function setConn(mode,text){ const c=document.getElementById('conn'); c.className=mode; document.getElementById('connText').textContent=text; }
@@ -1208,9 +1227,9 @@ function poll(){
 let demoTimer=null; const demo={sessions:[]};
 function startDemo(){
   const now=Date.now()/1000; const projs=['lets-office','api-server','landing-page','ml-pipeline','design-system'];
-  demo.sessions=projs.map((p,i)=>({demo:true,id:'demo-'+i,seat:i,project:p,state:['working','waiting','idle','working','idle'][i],pid:0,started:now-3600+i*300,updated:now}));
+  demo.sessions=projs.map((p,i)=>({demo:true,id:'demo-'+i,seat:i,project:p,state:['working','waiting','idle','working','idle'][i],need:['','perm:Bash','','',''][i],pid:0,started:now-3600+i*300,updated:now}));
   applyRoster(demo,false); setConn('demo','示範模式 · 找不到 roster.js');
-  clearInterval(demoTimer); demoTimer=setInterval(()=>{ const s=pick(demo.sessions); s.state=pick(['working','working','waiting','idle']); s.updated=Date.now()/1000; applyRoster(demo,false); }, 5200);
+  clearInterval(demoTimer); demoTimer=setInterval(()=>{ const s=pick(demo.sessions); s.state=pick(['working','working','waiting','idle']); s.need=s.state==='waiting'?pick(['perm:Bash','perm:Edit','question','plan','perm:WebFetch']):''; s.updated=Date.now()/1000; applyRoster(demo,false); }, 5200);
 }
 function stopDemo(){ clearInterval(demoTimer); demoTimer=null; }
 
@@ -1257,7 +1276,7 @@ const tagEls=execs.map((a,i)=>{ const b=document.createElement('button'); b.type
   b.innerHTML='<span class="bub"></span><span class="box"><span class="ti"></span><span class="nm"></span></span><span class="stem"></span>';
   b.addEventListener('click',()=>selectExec(i)); $('tags').append(b); return b; });
 function renderTagsState(){ tagEls.forEach((el,i)=>{ const a=execs[i]; el.dataset.s=a.state; el.style.setProperty('--sc',ST_COLOR[a.state]); el.querySelector('.ti').textContent=S.titles[i]; el.querySelector('.nm').textContent=S.titles[i];
-  const bub=el.querySelector('.bub'); if(a.state==='waiting') bub.textContent='！等你回覆'; else if(a.state==='working'){ bub.innerHTML='工作中<i>...</i>'; } else bub.textContent=''; el.classList.toggle('sel',sel.type==='exec'&&sel.i===i); }); }
+  const bub=el.querySelector('.bub'); if(a.state==='waiting') bub.textContent=needShort(a.session); else if(a.state==='working'){ bub.innerHTML='工作中<i>...</i>'; } else bub.textContent=''; el.classList.toggle('sel',sel.type==='exec'&&sel.i===i); }); }
 const _v=new THREE.Vector3();
 function placeTags(){
   const w=innerWidth, h=innerHeight;
@@ -1289,11 +1308,11 @@ function refreshCard(){
   } else if(sel.type==='exec'){ const i=sel.i, a=execs[i], s=a.session;
     $('cardKicker').textContent=S.rooms[i]; $('cardHero').style.setProperty('--c',COLORS[i]); $('cardBig').textContent=S.titles[i]; $('cardBadge').textContent=ST_LABEL[a.state];
     $('cardTitle').textContent=`${S.titles[i]} · ${S.rooms[i]}`;
-    $('cardLead').textContent= a.state==='working'?'正在自己的辦公室裡埋頭工作。':a.state==='waiting'?'停下腳步，正在等你回覆（要按允許或回答問題）。':a.state==='idle'?'這輪工作做完了，在辦公室裡到處逛逛。':'目前沒有 session 坐這個位子，在自己房間裡休息。';
-    body.append(dl(s?[['專案',s.project],['Session',String(s.id).slice(0,8)+'…'],['開始',rel(s.started)],['最後更新',rel(s.updated)],['PID',String(s.pid||'—')]]:[['座位',`第 ${i+1} 位`],['說明',`第 ${i+1} 個開啟的 Claude Code session 會坐這裡`]]));
+    $('cardLead').textContent= a.state==='working'?'正在自己的辦公室裡埋頭工作。':a.state==='waiting'?`停下腳步，正在等你：${needText(s)}。`:a.state==='idle'?'這輪工作做完了，在辦公室裡到處逛逛。':'目前沒有 session 坐這個位子，在自己房間裡休息。';
+    body.append(dl(s?[...(a.state==='waiting'?[['要你處理',needText(s)]]:[]),['專案',s.project],['Session',String(s.id).slice(0,8)+'…'],['開始',rel(s.started)],['最後更新',rel(s.updated)],['PID',String(s.pid||'—')]]:[['座位',`第 ${i+1} 位`],['說明',`第 ${i+1} 個開啟的 Claude Code session 會坐這裡`]]));
     const acts=document.createElement('div'); acts.className='acts'; const b1=document.createElement('button'); b1.className='btn'; b1.type='button'; b1.textContent=`看${S.rooms[i]}`; b1.onclick=()=>selectRoom(i);
     const b2=document.createElement('button'); b2.className='btn'; b2.type='button'; b2.textContent='回全景'; b2.onclick=goOverview;
-    if(s){ const g=goLink(s, a.state==='waiting'?'去回覆 →':'打開 session'); if(g.tagName==='A') g.className='btn pri'; acts.append(g); }
+    if(s){ const g=goLink(s, a.state==='waiting'?'去回覆 →':'打開 session'); g.className= g.tagName==='A' ? 'btn pri' : 'btn off'; acts.append(g); }
     acts.append(b1,b2); body.append(acts);
   }
 }

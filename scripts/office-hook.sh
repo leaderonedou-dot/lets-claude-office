@@ -7,6 +7,8 @@
 # PRIVACY: only these fields are ever stored —
 #   session id (and the desktop app's own session id, local_…, so the page can link to it)
 #   · project folder name (basename of cwd) · state · process id · timestamps
+#   · while waiting: what kind of answer is needed and the tool's NAME only (e.g. "perm:Bash")
+#     — never the command, file, question text or any other tool input
 # The hook payload (which can contain your prompt or tool input) is read into memory
 # only to pick out those fields and is never written anywhere.
 #
@@ -47,23 +49,43 @@ case "$HOST" in local_*) HOST="$(printf '%s' "$HOST" | tr -cd 'A-Za-z0-9_-' | cu
 
 # ---- decide the new state (empty = leave unchanged) --------------------------
 STATE=""
+NEED=""
+# a tool name, cleaned (letters, digits, _ : . -)
+toolname() { printf '%s' "$1" | tr -cd 'A-Za-z0-9_:.-' | cut -c1-60; }
 case "$EVENT" in
   SessionStart)      STATE="idle" ;;
   UserPromptSubmit)  STATE="working" ;;
   PreToolUse)
-    if [ "$(field tool_name)" = "AskUserQuestion" ]; then STATE="waiting"; else STATE="working"; fi ;;
+    case "$(field tool_name)" in
+      AskUserQuestion) STATE="waiting"; NEED="question" ;;
+      ExitPlanMode)    STATE="waiting"; NEED="plan" ;;
+      *)               STATE="working" ;;
+    esac ;;
+  PermissionRequest)
+    T="$(toolname "$(field tool_name)")"
+    case "$T" in
+      AskUserQuestion) NEED="question" ;;
+      ExitPlanMode)    NEED="plan" ;;
+      *)               NEED="perm:$T" ;;
+    esac
+    STATE="waiting" ;;
   PostToolUse)       STATE="working" ;;
   Notification)
     # Only notifications that need the user (permission prompt, a question/elicitation)
     # count as "waiting". Idle reminders ("waiting for your input") are ignored.
     NTYPE="$(field notification_type)"
     case "$NTYPE" in
-      permission_prompt|elicitation_dialog) STATE="waiting" ;;
+      permission_prompt)
+        STATE="waiting"
+        # "Claude needs your permission to use <Tool>": keep only the tool name
+        T="$(field message | sed -n 's/.*permission to use \([A-Za-z0-9_:.-]*\).*/\1/p' | head -n1)"
+        NEED="perm:$(toolname "$T")" ;;
+      elicitation_dialog) STATE="waiting"; NEED="input" ;;
       idle_prompt|auth_success) exit 0 ;;
       "")
         MSG="$(field message | tr 'A-Z' 'a-z')"
         case "$MSG" in
-          *permission*|*approv*) STATE="waiting" ;;
+          *permission*|*approv*) STATE="waiting"; NEED="perm:" ;;
           *) exit 0 ;;
         esac ;;
       *) exit 0 ;;
@@ -102,10 +124,10 @@ trap 'rm -rf "$LOCK"' EXIT
 touch "$DB"
 TMP="$DB.$$"
 
-# rows: id  seat  project  state  pid  started  updated  host
+# rows: id  seat  project  state  pid  started  updated  host  need
 FOUND=0
 : > "$TMP"
-while IFS=$'\t' read -r id seat project state pid started updated host; do
+while IFS=$'\t' read -r id seat project state pid started updated host need; do
   [ -n "$id" ] || continue
   if [ "$id" = "$SID" ]; then
     FOUND=1
@@ -113,11 +135,15 @@ while IFS=$'\t' read -r id seat project state pid started updated host; do
     [ -n "$STATE" ] && state="$STATE"
     updated="$NOW"
     [ -n "$HOST" ] && host="$HOST"
+    # keep the earlier need if a later event adds no detail while still waiting
+    if [ -n "$STATE" ]; then
+      if [ "$state" = "waiting" ]; then [ -n "$NEED" ] && { [ "$NEED" != "perm:" ] || [ -z "${need:-}" ]; } && need="$NEED"; else need=""; fi
+    fi
   else
     # drop sessions whose Claude process is gone
     if [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; then continue; fi
   fi
-  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$id" "$seat" "$project" "$state" "$pid" "$started" "$updated" "${host:-}" >> "$TMP"
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$id" "$seat" "$project" "$state" "$pid" "$started" "$updated" "${host:-}" "${need:-}" >> "$TMP"
 done < "$DB"
 
 if [ $FOUND -eq 0 ] && [ "$STATE" != "__remove__" ]; then
@@ -127,7 +153,7 @@ if [ $FOUND -eq 0 ] && [ "$STATE" != "__remove__" ]; then
   # lowest free seat: the Nth open session sits with the Nth executive
   SEAT=0
   while cut -f2 "$TMP" | grep -qx "$SEAT"; do SEAT=$((SEAT + 1)); done
-  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$SID" "$SEAT" "$PROJECT" "${STATE:-idle}" "$(claude_pid)" "$NOW" "$NOW" "$HOST" >> "$TMP"
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$SID" "$SEAT" "$PROJECT" "${STATE:-idle}" "$(claude_pid)" "$NOW" "$NOW" "$HOST" "$([ "${STATE:-idle}" = waiting ] && printf '%s' "$NEED")" >> "$TMP"
 fi
 mv -f "$TMP" "$DB"
 
@@ -135,9 +161,9 @@ mv -f "$TMP" "$DB"
 {
   printf 'window.LETS_OFFICE_ROSTER={"version":1,"updated":%s,"seats":%s,"sessions":[' "$NOW" "$MAX_SEATS"
   sep=""
-  sort -t $'\t' -k6,6n "$DB" | while IFS=$'\t' read -r id seat project state pid started updated host; do
-    printf '%s{"id":"%s","seat":%s,"project":"%s","state":"%s","pid":%s,"started":%s,"updated":%s,"host":"%s"}' \
-      "$sep" "$id" "${seat:-0}" "$project" "$state" "${pid:-0}" "${started:-0}" "${updated:-0}" "${host:-}"
+  sort -t $'\t' -k6,6n "$DB" | while IFS=$'\t' read -r id seat project state pid started updated host need; do
+    printf '%s{"id":"%s","seat":%s,"project":"%s","state":"%s","pid":%s,"started":%s,"updated":%s,"host":"%s","need":"%s"}' \
+      "$sep" "$id" "${seat:-0}" "$project" "$state" "${pid:-0}" "${started:-0}" "${updated:-0}" "${host:-}" "${need:-}"
     sep=","
   done
   printf ']};\n'

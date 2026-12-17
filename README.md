@@ -45,19 +45,20 @@ Claude Code hooks ──► scripts/office-hook.sh ──► ~/.claude/lets-offi
 | `UserPromptSubmit` | 工作中 |
 | `PreToolUse` | 工作中；如果工具是 `AskUserQuestion` 則改成 **等你回覆** |
 | `PostToolUse` | 工作中（任何工具跑完都回到工作中） |
+| `PermissionRequest` | **等你回覆**（記下要允許的工具名稱） |
 | `Notification` | 只有真的要你處理（`permission_prompt`、`elicitation_dialog`）才算 **等你回覆**；閒置提醒不算 |
 | `Stop` | 閒置 |
 | `SessionEnd` | 離開座位 |
 
 - **座位**：第 N 個開的 session 坐第 N 位主管（會補最小的空位）。超過七個會列成「訪客」。
 - **指派**：在畫面左上角的設定裡，每位主管有一欄「負責資料夾」，填專案資料夾名稱，多個用逗號分開，例如技術總監填 `ml-pipeline, api-server`。在那些資料夾開的 session 會坐到這位主管的位子。沒指派到的 session 照開啟順序坐其他空位，會先避開有指派的位子。指派表只存在瀏覽器裡，不會寫進任何檔案。
-- **跳去回覆**：有主管在等你回覆時，畫面上方會跳出提示，按「去回覆 →」就會打開 Claude 桌面 app，直接跳到那個 session。主管的資訊卡上也有同樣的按鈕（沒在等的時候是「打開 session」）。在終端機開的 session 沒辦法從網頁跳過去，提示會請你切回終端機。
+- **跳去回覆**：有主管在等你回覆時，畫面上方會跳出提示，寫出要你處理什麼（例如「要你允許：執行終端機指令（Bash）」、「有問題要你回答」、「計畫等你核准」），按「去回覆 →」就會打開 Claude 桌面 app，直接跳到那個 session。主管的資訊卡上也有同樣的按鈕（沒在等的時候是「打開 session」）。在終端機開的 session 沒辦法從網頁跳過去，提示會請你切回終端機。
 - **清理**：每次 hook 執行時，已結束的 Claude process 會自動移除。
 - **速度**：腳本是純 bash，有 `jq` 就用，沒有也能跑，每次約 40ms。
 
 ### 隱私
 
-`roster.js` 只存這幾個欄位：**session id（加上桌面 app 自己的 session id，`local_` 開頭，用來跳回那個 session）、專案資料夾名稱（cwd 的最後一段）、狀態、process id、時間**。
+`roster.js` 只存這幾個欄位：**session id（加上桌面 app 自己的 session id，`local_` 開頭，用來跳回那個 session）、專案資料夾名稱（cwd 的最後一段）、狀態、process id、時間**；在等你回覆時，另外記下要你處理的種類和工具的**名稱**（例如 `perm:Bash`、`question`、`plan`），不記指令、檔案、問題內容或任何工具輸入。
 hook 收到的內容（可能包含你的 prompt 或工具輸入）只在記憶體裡讀出上面那些欄位，**絕對不會寫進任何檔案**。
 腳本不會在 stdout 印任何東西，所以也不會被加進 Claude 的對話裡。
 
