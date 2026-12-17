@@ -5,7 +5,8 @@
 # Writes ~/.claude/lets-office/roster.js for the office page.
 #
 # PRIVACY: only these fields are ever stored —
-#   session id · project folder name (basename of cwd) · state · process id · timestamps
+#   session id (and the desktop app's own session id, local_…, so the page can link to it)
+#   · project folder name (basename of cwd) · state · process id · timestamps
 # The hook payload (which can contain your prompt or tool input) is read into memory
 # only to pick out those fields and is never written anywhere.
 #
@@ -39,6 +40,10 @@ field() {
 SID="$(field session_id | tr -cd 'A-Za-z0-9_-' | cut -c1-80)"
 [ -n "$SID" ] || exit 0
 [ -n "$EVENT" ] || EVENT="$(field hook_event_name | tr -cd 'A-Za-z')"
+
+# the Claude desktop app's id for this session (empty in a terminal session)
+HOST="${CLAUDE_CODE_HOST_SESSION_ID:-}"
+case "$HOST" in local_*) HOST="$(printf '%s' "$HOST" | tr -cd 'A-Za-z0-9_-' | cut -c1-70)" ;; *) HOST="" ;; esac
 
 # ---- decide the new state (empty = leave unchanged) --------------------------
 STATE=""
@@ -97,21 +102,22 @@ trap 'rm -rf "$LOCK"' EXIT
 touch "$DB"
 TMP="$DB.$$"
 
-# rows: id  seat  project  state  pid  started  updated
+# rows: id  seat  project  state  pid  started  updated  host
 FOUND=0
 : > "$TMP"
-while IFS=$'\t' read -r id seat project state pid started updated; do
+while IFS=$'\t' read -r id seat project state pid started updated host; do
   [ -n "$id" ] || continue
   if [ "$id" = "$SID" ]; then
     FOUND=1
     [ "$STATE" = "__remove__" ] && continue
     [ -n "$STATE" ] && state="$STATE"
     updated="$NOW"
+    [ -n "$HOST" ] && host="$HOST"
   else
     # drop sessions whose Claude process is gone
     if [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; then continue; fi
   fi
-  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$id" "$seat" "$project" "$state" "$pid" "$started" "$updated" >> "$TMP"
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$id" "$seat" "$project" "$state" "$pid" "$started" "$updated" "${host:-}" >> "$TMP"
 done < "$DB"
 
 if [ $FOUND -eq 0 ] && [ "$STATE" != "__remove__" ]; then
@@ -121,7 +127,7 @@ if [ $FOUND -eq 0 ] && [ "$STATE" != "__remove__" ]; then
   # lowest free seat: the Nth open session sits with the Nth executive
   SEAT=0
   while cut -f2 "$TMP" | grep -qx "$SEAT"; do SEAT=$((SEAT + 1)); done
-  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$SID" "$SEAT" "$PROJECT" "${STATE:-idle}" "$(claude_pid)" "$NOW" "$NOW" >> "$TMP"
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$SID" "$SEAT" "$PROJECT" "${STATE:-idle}" "$(claude_pid)" "$NOW" "$NOW" "$HOST" >> "$TMP"
 fi
 mv -f "$TMP" "$DB"
 
@@ -129,9 +135,9 @@ mv -f "$TMP" "$DB"
 {
   printf 'window.LETS_OFFICE_ROSTER={"version":1,"updated":%s,"seats":%s,"sessions":[' "$NOW" "$MAX_SEATS"
   sep=""
-  sort -t $'\t' -k6,6n "$DB" | while IFS=$'\t' read -r id seat project state pid started updated; do
-    printf '%s{"id":"%s","seat":%s,"project":"%s","state":"%s","pid":%s,"started":%s,"updated":%s}' \
-      "$sep" "$id" "${seat:-0}" "$project" "$state" "${pid:-0}" "${started:-0}" "${updated:-0}"
+  sort -t $'\t' -k6,6n "$DB" | while IFS=$'\t' read -r id seat project state pid started updated host; do
+    printf '%s{"id":"%s","seat":%s,"project":"%s","state":"%s","pid":%s,"started":%s,"updated":%s,"host":"%s"}' \
+      "$sep" "$id" "${seat:-0}" "$project" "$state" "${pid:-0}" "${started:-0}" "${updated:-0}" "${host:-}"
     sep=","
   done
   printf ']};\n'

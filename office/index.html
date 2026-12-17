@@ -186,7 +186,21 @@ dialog#settings::backdrop{background:rgba(14,8,48,.55);backdrop-filter:blur(2px)
   #card{left:10px;right:10px;top:auto;bottom:calc(84px + var(--safe-b));width:auto;max-height:52vh;transform-origin:bottom}
   body.card-open #roster{display:none}
 }
+#alerts{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:8;display:flex;flex-direction:column;gap:8px;width:min(440px,calc(100vw - 680px));min-width:300px;pointer-events:none}
+.al{pointer-events:auto;display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:10px;padding:8px 8px 8px 10px;background:#fffbe6;border:3px solid var(--ink-d);border-radius:12px;box-shadow:0 4px 0 var(--ink-d),0 10px 24px rgba(20,10,60,.35);animation:alIn .45s cubic-bezier(.2,1.4,.4,1)}
+.al .av{width:30px;height:30px;border-radius:9px;background:var(--c);border:2.5px solid var(--ink-d);display:grid;place-items:center;color:#fff;font-size:14px;text-shadow:0 1px 0 rgba(0,0,0,.3)}
+.al .who{background:none;border:0;padding:0;text-align:left;min-width:0;cursor:pointer}
+.al .who b{display:block;font-weight:normal;font-size:14px;color:var(--ink-d)}
+.al .who b i{font-style:normal;color:#b07800;background:var(--y);border:2px solid var(--ink-d);border-radius:6px;padding:0 5px;margin-left:6px;font-size:11px;animation:yb .7s steps(2) infinite}
+.al .who small{display:block;font-size:10px;color:#7d76b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.al .go{display:inline-flex;align-items:center;gap:4px;padding:8px 12px 7px;border:2.5px solid var(--ink-d);border-radius:9px;background:var(--ink-d);color:var(--y);box-shadow:0 3px 0 #000;font-size:12px;text-decoration:none;white-space:nowrap}
+.al .go:hover,.al .go:focus-visible{background:#2a1f6e;outline:none}
+.al .go.off{background:#fff;color:#7d76b8;box-shadow:0 3px 0 var(--ink-d)}
+@keyframes alIn{from{transform:translateY(-16px) scale(.92);opacity:0}}
+#card .acts a.btn{text-decoration:none;display:inline-flex;align-items:center}
+@media (max-width:1100px){ #alerts{width:min(440px,calc(100vw - 40px));top:auto;bottom:calc(88px + var(--safe-b))} body.card-open #alerts{display:none} }
 @media (prefers-reduced-motion:reduce){
+  .al .who b i{animation:none}
   *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
   #clock .hm i{animation:none}
   .tag[data-s=waiting] .nm{animation:none;background:var(--ink-d);color:var(--y)}
@@ -198,6 +212,7 @@ dialog#settings::backdrop{background:rgba(14,8,48,.55);backdrop-filter:blur(2px)
 <canvas id="gl" tabindex="-1" aria-label="Let's Claude Office 3D 辦公室場景"></canvas>
 <div id="fx"></div>
 <div id="tags"></div>
+<div id="alerts" role="region" aria-label="等你回覆"></div>
 
 <header id="brand" class="hud px">
   <svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><g id="miniHept"></g></svg>
@@ -1156,10 +1171,28 @@ function applyRoster(r, live){
   place.forEach((seat,s)=>{ const a=execs[seat]; a.session=s; a.state=['working','waiting','idle'].includes(s.state)?s.state:'idle'; });
   lastRoster=r;
   execs.forEach((a,i)=>{ if(prev[i]!==a.state && a.state==='waiting') announce(`${S.titles[i]} 正在等你回覆（${a.session?.project||''}）`); });
-  renderRoster(); renderTagsState(); refreshCard();
+  renderRoster(); renderTagsState(); refreshCard(); renderAlerts();
   const waiting=execs.filter(a=>a.state==='waiting').length;
   document.title = (waiting?`(${waiting}) 等你回覆 · `:'') + S.company;
 }
+// ---- jump back into the session: the Claude desktop app's claude:// links ----
+const HOST_RE=/^local_[A-Za-z0-9-]{1,64}$/;
+function sessionLink(s){ if(!s||!HOST_RE.test(s.host||'')) return null;
+  return s.state==='waiting' ? `claude://code/needs-input?session=${s.host}` : `claude://code/continue?session=${s.host}`; }
+function goLink(s, label){ const url=sessionLink(s);
+  if(url){ const a=document.createElement('a'); a.className='go'; a.href=url; a.textContent=label; a.title='在 Claude 桌面 app 打開這個 session'; return a; }
+  const b=document.createElement('span'); b.className='go off';
+  b.textContent= s&&s.demo ? '示範模式' : '在終端機回覆'; b.title= s&&s.demo ? '示範資料沒有真的 session' : '這個 session 不是在桌面 app 開的，請切回它的終端機'; return b; }
+function renderAlerts(){ const box=$('alerts'); if(!box) return;
+  const sig=JSON.stringify(execs.map((a,i)=>a.state==='waiting'&&a.session?[i,S.titles[i],S.rooms[i],a.session.project,a.session.host||'',!!a.session.demo]:0));
+  if(sig===box.dataset.sig) return; box.dataset.sig=sig; box.innerHTML='';
+  execs.forEach((a,i)=>{ if(a.state!=='waiting'||!a.session) return; const s=a.session;
+    const el=document.createElement('div'); el.className='al px'; el.style.setProperty('--c',COLORS[i]);
+    const av=document.createElement('span'); av.className='av'; av.textContent=S.rooms[i].slice(0,1);
+    const who=document.createElement('button'); who.type='button'; who.className='who'; who.title=`看${S.titles[i]}`;
+    const b=document.createElement('b'); b.textContent=S.titles[i]; const tag=document.createElement('i'); tag.textContent='等你回覆'; b.append(tag);
+    const sm=document.createElement('small'); sm.textContent='📁 '+s.project; who.append(b,sm); who.onclick=()=>selectExec(i);
+    el.append(av,who,goLink(s,'去回覆 →')); box.append(el); }); }
 function announce(s){ const l=document.getElementById('live'); l.textContent=''; setTimeout(()=>l.textContent=s,50); }
 function setConn(mode,text){ const c=document.getElementById('conn'); c.className=mode; document.getElementById('connText').textContent=text; }
 let fails=0;
@@ -1175,7 +1208,7 @@ function poll(){
 let demoTimer=null; const demo={sessions:[]};
 function startDemo(){
   const now=Date.now()/1000; const projs=['lets-office','api-server','landing-page','ml-pipeline','design-system'];
-  demo.sessions=projs.map((p,i)=>({id:'demo-'+i,seat:i,project:p,state:['working','waiting','idle','working','idle'][i],pid:0,started:now-3600+i*300,updated:now}));
+  demo.sessions=projs.map((p,i)=>({demo:true,id:'demo-'+i,seat:i,project:p,state:['working','waiting','idle','working','idle'][i],pid:0,started:now-3600+i*300,updated:now}));
   applyRoster(demo,false); setConn('demo','示範模式 · 找不到 roster.js');
   clearInterval(demoTimer); demoTimer=setInterval(()=>{ const s=pick(demo.sessions); s.state=pick(['working','working','waiting','idle']); s.updated=Date.now()/1000; applyRoster(demo,false); }, 5200);
 }
@@ -1259,7 +1292,9 @@ function refreshCard(){
     $('cardLead').textContent= a.state==='working'?'正在自己的辦公室裡埋頭工作。':a.state==='waiting'?'停下腳步，正在等你回覆（要按允許或回答問題）。':a.state==='idle'?'這輪工作做完了，在辦公室裡到處逛逛。':'目前沒有 session 坐這個位子，在自己房間裡休息。';
     body.append(dl(s?[['專案',s.project],['Session',String(s.id).slice(0,8)+'…'],['開始',rel(s.started)],['最後更新',rel(s.updated)],['PID',String(s.pid||'—')]]:[['座位',`第 ${i+1} 位`],['說明',`第 ${i+1} 個開啟的 Claude Code session 會坐這裡`]]));
     const acts=document.createElement('div'); acts.className='acts'; const b1=document.createElement('button'); b1.className='btn'; b1.type='button'; b1.textContent=`看${S.rooms[i]}`; b1.onclick=()=>selectRoom(i);
-    const b2=document.createElement('button'); b2.className='btn'; b2.type='button'; b2.textContent='回全景'; b2.onclick=goOverview; acts.append(b1,b2); body.append(acts);
+    const b2=document.createElement('button'); b2.className='btn'; b2.type='button'; b2.textContent='回全景'; b2.onclick=goOverview;
+    if(s){ const g=goLink(s, a.state==='waiting'?'去回覆 →':'打開 session'); if(g.tagName==='A') g.className='btn pri'; acts.append(g); }
+    acts.append(b1,b2); body.append(acts);
   }
 }
 $('cardClose').onclick=goOverview;
