@@ -19,6 +19,12 @@
 /plugin install lets-claude-office@lets-claude-office
 ```
 
+如果第一行出現 SSH 或 `Permission denied (publickey)` 錯誤，表示這台電腦沒有設定 GitHub 的 SSH 金鑰，改用完整網址：
+
+```text
+/plugin marketplace add https://github.com/leaderonedou-dot/lets-claude-office.git
+```
+
 重新啟動 Claude Code，然後輸入：
 
 ```text
